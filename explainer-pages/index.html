@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MVA Project — Topic Explainers</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="crumb"><a href="index.html">Topic explainers</a></div>
+  <h1>SherlockMVA — How the analysis works</h1>
+</header>
+
+<h1 class="topic">Explainer pages for the MVA (mosaic variegated aneuploidy) project</h1>
+
+<p>These pages explain the key elements of the work in language that works for both
+non-specialists and technical readers. Each page has a <strong>"In plain language"</strong>
+summary up top, technical detail below, and references at the end.</p>
+
+<nav class="pages">
+  <a href="01-fastvep.html">1 · FastVEP</a>
+  <a href="02-mva-biology.html">2 · Biology of MVA</a>
+  <a href="03-gene-panel.html">3 · Gene panel (~120 genes)</a>
+  <a href="04-svcnv-pipeline.html">4 · SV/CNV pipeline — why no results</a>
+  <a href="05-exomiser-genomiser.html">5 · Exomiser &amp; Genomiser</a>
+  <a href="06-docking-drugs.html">6 · Docking, simulation &amp; repurposed drugs</a>
+</nav>
+
+<div class="plain">
+The patient's whole genome was sequenced. We ran a chain of tools to find which
+genetic change explains the condition, to check that answer, and to look for
+existing drugs that might help. These pages explain each link in that chain.
+</div>
+
+<h2>Where the source material lives</h2>
+<table>
+<tr><th>Topic</th><th>Primary sources in this repository</th></tr>
+<tr><td>FastVEP</td><td><code>~/data/fastVEP</code> (repo &amp; README); <code>analysis/2026-10-02_fastvep-acmg-sa-build</code>; <code>2026-10-30_vep-cache-fast</code></td></tr>
+<tr><td>MVA biology &amp; the case</td><td><code>~/data/SherlockMVA_track2/TRACK2_WRITEUP.md</code> (Step 1)</td></tr>
+<tr><td>Gene panel</td><td><code>analysis/2026-11-01_config-driven-panel-builder</code>; <code>2026-10-23_mva-gene-panel-sources</code></td></tr>
+<tr><td>SV/CNV</td><td><code>analysis/2026-10-13_mva-wgs-sv-cnv-nextflow</code>; <code>2026-10-15_mva-sv-cnv-genomewide</code>; <code>2026-10-16_sv-fastvep-feasibility</code></td></tr>
+<tr><td>Exomiser / Genomiser</td><td><code>analysis/2026-10-16_phenotype-prioritization-exomiser-only</code>; <code>2026-10-24_mva-exomiser-genomiser-panel-svcnv-nextflow</code></td></tr>
+<tr><td>Docking, MD, drugs</td><td><code>analysis/2026-10-24_bub1b-pipeline-nextflow</code>; <code>2026-10-24_bub1b-animations</code>; <code>~/data/SherlockMVA_track2/TRACK2_WRITEUP.md</code></td></tr>
+</table>
+
+<footer>
+Analysis archive: <code>~/data/analysis/2026-11-29_topic-explainer-pages/</code> ·
+Static HTML pages, no external dependencies · Generated 2026-11-29.
+</footer>
+</body>
+</html>

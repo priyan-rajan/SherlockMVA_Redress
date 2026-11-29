@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FastVEP — MVA project explainers</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="crumb"><a href="index.html">Topic explainers</a> / 1</div>
+  <h1>SherlockMVA — How the analysis works</h1>
+</header>
+
+<h1 class="topic">FastVEP — the variant annotator</h1>
+
+<div class="plain">
+A genome contains millions of small differences from the reference sequence. Almost
+all are harmless. <strong>FastVEP</strong> is a software tool that takes each variant and
+answers: <em>which gene does it touch, what does it do to the protein, how rare is it in
+the general population, and has anyone seen it in patients before?</em> It is our
+first-pass filter that turns a raw list of variants into a shortlist of plausible
+culprits. "Fast" is the point: it does in minutes what the standard tool (Ensembl VEP)
+takes hours to do on a whole genome.
+</div>
+
+<h2>What it is</h2>
+<p><strong>fastVEP</strong> is a high-performance Variant Effect Predictor written in
+Rust, developed by the Huang lab. It predicts the functional consequences of genomic
+variants (SNPs, indels, and structural variants) on genes, transcripts and proteins,
+with direct integration of clinical and population databases. It is designed to be
+compatible with Ensembl VEP and Illumina Nirvana while being much faster, thanks to
+Rust's native parallelism and a compressed, cache-friendly annotation database format
+(<code>osa</code>/<code>sa</code> files with LRU block caching and lock-free reads).</p>
+
+<h2>Key capabilities used in this project</h2>
+<table>
+<tr><th>Capability</th><th>Why it mattered here</th></tr>
+<tr><td>49 Sequence Ontology consequence terms (missense, stop_gained, frameshift, splice…)</td>
+<td>Classifying <code>BUB1B c.2210T&gt;G p.Leu737Ter</code> as <em>stop_gained</em> is what triggered the PTC/NMD analysis.</td></tr>
+<tr><td>HGVS nomenclature (HGVSg / HGVSc / HGVSp) with 3′ normalization</td>
+<td>Standardized names for the report and submission CSV.</td></tr>
+<tr><td>Supplementary annotations: ClinVar, gnomAD, dbSNP, COSMIC, 1000 Genomes, TOPMed</td>
+<td>Rarity evidence — e.g. the BUB1B allele's gnomAD popmax AF ≈ 1×10⁻⁴ supports PM2.</td></tr>
+<tr><td>Prediction scores: REVEL, SpliceAI, AlphaMissense, PhyloP, GERP, SIFT/PolyPhen</td>
+<td>Pathogenicity priors for missense variants such as BUB1B p.Asn1002Lys.</td></tr>
+<tr><td>Built-in <code>--acmg</code> classifier (Richards 2015 + ClinGen SVI, 28 criteria)</td>
+<td>Automated pathogenicity classification with trio/compound-het support.</td></tr>
+<tr><td>Structural variant consequences (<code>&lt;DEL&gt;</code>, <code>&lt;DUP&gt;</code>, <code>&lt;INV&gt;</code>, <code>&lt;BND&gt;</code>…)</td>
+<td>Used in the SV/CNV feasibility work (<code>2026-10-16_sv-fastvep-feasibility</code>).</td></tr>
+<tr><td>VEP-compatible filter syntax, VCF/tab/JSON output, GFF3 gene models</td>
+<td>Drop-in integration with the rest of the Nextflow pipeline.</td></tr>
+</table>
+
+<h2>How we deployed it</h2>
+<ul>
+<li><strong>Local cache build</strong> — a fast local VEP-compatible cache on GRCh38
+(<code>2026-09-30_vep-cache-fast</code>), with Ensembl GFF3 v115 gene models (the v116 GTF
+was found truncated/corrupt and avoided).</li>
+<li><strong>ACMG supplementary-annotation stack</strong>
+(<code>2026-10-02_fastvep-acmg-sa-build</code>): ClinVar, gnomAD (region-restricted,
+not whole-chromosome downloads), REVEL, SpliceAI, PhyloP, ClinGen/OMIM, gnomAD gene
+constraints, ClinVar-protein, RepeatMasker. An incomplete <code>--sa-dir</code> fails
+<em>silently</em> — it quietly turns pathogenic variants into VUS — so every source was
+verified before use (e.g. <code>gzip -t</code> on ClinVar, AF_EXAC field present so the
+PM2 frequency backstop survives).</li>
+<li><strong>Screening runs</strong> — whole-genome and panel-restricted annotation plus
+ACMG classification of candidate genes (e.g. <code>2026-10-11_fastvep-4gene-acmg</code>).</li>
+</ul>
+
+<h2>Why FastVEP instead of Ensembl VEP?</h2>
+<p>Same conceptual job, different engineering. Whole-genome annotation with Ensembl VEP
+is slow and memory-hungry; FastVEP's Rust implementation and block-cached annotation
+databases make repeated, interactive re-annotation of large VCFs practical — which this
+project needed, because we re-screened the genome many times as the panel, filters and
+phenotype terms evolved. Results remain interpretable in the familiar VEP style
+(CSQ fields, <code>filter_vep</code>-compatible expressions).</p>
+
+<h2 class="refs">References</h2>
+<div class="refs">
+<ol>
+<li>fastVEP repository and README: <code>~/data/fastVEP/README.md</code>;
+web server <a href="https://fastVEP.org">fastVEP.org</a>;
+source <a href="https://github.com/Huang-lab/fastVEP">github.com/Huang-lab/fastVEP</a>.</li>
+<li>Richards S, et al. <em>Standards and guidelines for the interpretation of sequence variants: a joint consensus recommendation of the ACMG and the AMP.</em> Genet Med. 2015;17(5):405–24. <a href="https://pubmed.ncbi.nlm.nih.gov/25741868/">PMID 25741868</a>.</li>
+<li>McLaren W, et al. <em>The Ensembl Variant Effect Predictor.</em> Genome Biol. 2016;17:122. <a href="https://pubmed.ncbi.nlm.nih.gov/27268722/">PMID 27268722</a> (the tool FastVEP is compatible with).</li>
+<li>Local build records: <code>analysis/2026-10-02_fastvep-acmg-sa-build/README.md</code>; <code>analysis/2026-09-30_vep-cache-fast/</code>.</li>
+</ol>
+</div>
+
+<footer>
+Analysis archive: <code>~/data/analysis/2026-11-29_topic-explainer-pages/</code> · Generated 2026-11-29.
+</footer>
+</body>
+</html>

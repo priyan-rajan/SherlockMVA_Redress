@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Docking, simulation &amp; repurposed drugs — MVA project explainers</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="crumb"><a href="index.html">Topic explainers</a> / 6</div>
+  <h1>SherlockMVA — How the analysis works</h1>
+</header>
+
+<h1 class="topic">Docking &amp; molecular simulation — and the repurposed drugs</h1>
+
+<div class="plain">
+Once the likely genetic cause was found, the next question was: <strong>could any
+existing drug help?</strong> First we asked whether the faulty protein (BUBR1) has a
+"pocket" a drug could grip — a computer search said <strong>no</strong>, which is itself
+useful: it rules out designing a drug that binds BUBR1 directly. Then we simulated the
+protein in motion and found the patient's mutation makes one region floppy and
+unstable — a "weakly working" protein, not a broken one. That points to a completely
+different strategy: <strong>help the cell make more of its (partially working)
+protein</strong>. Because one allele of the gene stops protein production early
+(a premature "stop sign" in the DNA code), the lead idea is
+<strong>readthrough</strong> — drugs that let the cell's machinery ignore that stop
+sign and make full-length protein.
+</div>
+
+<h2>Step 2 — Pocket detection &amp; druggability (the "docking" work)</h2>
+<p><strong>Important clarification:</strong> no ligand-docking campaign (docking a
+compound library into BUBR1) was run, and this was deliberate. The chaperone, proteasome
+and checkpoint compounds under discussion act on <em>their own</em> protein targets, so
+docking them into BUBR1 would address the wrong target. The structural work is
+<strong>pocket detection and druggability scoring with fpocket</strong>, which asks
+whether anything exists to dock into at all.</p>
+<ul>
+<li>Input: AlphaFold model AF-O60566-F1 (v6) of BUBR1, plus a built mutant model.</li>
+<li>Best pocket across all 97 full-length pockets: druggability score <strong>0.169</strong>
+(pocket 9, 1514 Å³) — a weak, unpromising pocket.</li>
+<li>Reported as a <strong>negative result</strong> on purpose: it is why the submission
+does <em>not</em> propose a BUBR1-binding drug.</li>
+</ul>
+
+<h2>Step 3 — Molecular dynamics, WT vs N1002K</h2>
+<table>
+<tr><th>Item</th><th>Setting</th></tr>
+<tr><td>Systems</td><td>Pseudokinase region 750–1050 (~4.9k atoms), WT vs N1002K</td></tr>
+<tr><td>Engine</td><td>OpenMM, amber14-all, OBC2 implicit solvent</td></tr>
+<tr><td>Protocol</td><td>minimisation → 0.5 ns equilibration → 10 ns production (4 fs timestep with hydrogen-mass repartitioning, 300 K Langevin); 10.5 ns/system, 105 frames, run in parallel</td></tr>
+</table>
+<table>
+<tr><th>Quantity</th><th>WT</th><th>N1002K</th><th>Δ</th></tr>
+<tr><td>Domain backbone RMSD (766–1050)</td><td>2.62 Å</td><td>2.62 Å</td><td>0.00</td></tr>
+<tr><td>Variant-window RMSD (990–1015)</td><td>0.85 Å</td><td>1.49 Å</td><td><strong>+0.64 Å</strong></td></tr>
+<tr><td>Packing contacts at residue 1002</td><td>85.2</td><td>69.4</td><td><strong>−15.8</strong></td></tr>
+<tr><td>SASA at residue 1002 (mean; ranges don't overlap)</td><td>32 Å² (11–62)</td><td>112 Å² (73–163)</td><td><strong>+80 Å²</strong></td></tr>
+</table>
+<p><strong>Verdict: local destabilisation without global unfolding</strong> — the domain
+folds normally, but the region around residue 1002 becomes mobile, loses ~16 packing
+contacts, and shifts from buried to exposed. The signal appeared by ~2.7 ns and persisted
+to 10.5 ns. This is what a <strong>hypomorph</strong> looks like — consistent with the
+"single hypomorphic allele" framing. Caveats: one trajectory per state, implicit solvent,
+KARD domain (&lt;766) not modelled; part of the ΔSASA is simply the larger lysine side
+chain. This is not a ΔΔG; the decisive test is BUBR1 abundance in patient cells.</p>
+
+<h2>Step 4 — The repurposed drugs, and their mechanisms</h2>
+<p>Every candidate was anchored to a PubMed-verifiable mechanism and a checked
+regulatory status. The logic: the disease is <em>too little functional BUBR1</em>, so
+drugs must raise BUBR1 output.</p>
+
+<h3>A. Codon readthrough — the lead mechanism</h3>
+<p>The nonsense allele's stop is <strong>UGA ("opal")</strong> — the most
+readthrough-permissive stop class. Readthrough would give <em>full-length,
+NMD-resistant</em> BUBR1 and is the only lever upstream of all three defective arms
+(checkpoint, error correction, chromatid separation).</p>
+<table>
+<tr><th>Candidate</th><th>Fit for UGA</th><th>Status</th><th>Mechanism / notes</th></tr>
+<tr><td><strong>ELX-02-class agents</strong></td><td>Good</td><td>Assay lead (experimental)</td><td>Next-generation readthrough compounds; the class lead for the patient-cell assay.</td></tr>
+<tr><td><strong>Amlexanox</strong></td><td>Good</td><td>Approved (aphthous ulcers; discontinued US, oral in Japan)</td><td>Readthrough <em>plus</em> NMD inhibition via UPF1 (<a class="mono" href="https://pubmed.ncbi.nlm.nih.gov/28941771/">PMID 28941771</a>). Best approved fallback.</td></tr>
+<tr><td><strong>Gentamicin</strong></td><td>Good</td><td>Approved</td><td>Aminoglycoside readthrough; the paediatric precedent for the class.</td></tr>
+<tr><td><strong>2,6-Diaminopurine</strong></td><td>Best mechanistic match</td><td>Not an approved drug</td><td>UGA-specific, acts via FTSJ1 inhibition (<a class="mono" href="https://pubmed.ncbi.nlm.nih.gov/32198346/">PMID 32198346</a>).</td></tr>
+<tr><td>Ataluren</td><td>Weak</td><td>EU conditional approval; CHMP recommended non-renewal 2024; FDA refused to file</td><td>UAA-biased; no effect at UGA in vivo (<a class="mono" href="https://pubmed.ncbi.nlm.nih.gov/32343037/">PMID 32343037</a>). Included as a class member, not a lead.</td></tr>
+</table>
+<p>Non-drug modalities in the same class are also noted (e.g. mRNA-based approaches).</p>
+
+<h3>B. Senolytics / SASP modulation — dasatinib + quercetin</h3>
+<p>The supporting evidence is <em>adjacent, not direct</em>: the Nature 2011 BUBR1
+progeroid-mouse result used <strong>genetic</strong> clearance of p16<sup>Ink4a</sup>-positive
+cells; no drug-senolytic study in BUBR1 mice exists. That gap is itself the cheapest
+bridge experiment. Dasatinib is FDA-approved; quercetin is not an approved drug;
+navitoclax is experimental.</p>
+
+<h3>C. Proteasome / autophagy modulation</h3>
+<p>Raising retention of the partially functional mutant protein by slowing its
+degradation. Positioned as a second indication (chemoprevention-type) only.</p>
+
+<h3>D. BUBR1 acetylation–stability — NAD⁺ precursors, p300/CBP inhibition</h3>
+<p>Acts on <em>protein retention</em> rather than synthesis, so it <strong>multiplies
+the readthrough lever</strong> instead of competing with it. Mouse evidence exists in
+BUBR1-hypomorphic animals (<a class="mono" href="https://pubmed.ncbi.nlm.nih.gov/24825348/">PMID 24825348</a>), though SIRT2 results are mixed
+(<a class="mono" href="https://pubmed.ncbi.nlm.nih.gov/38009412/">PMID 38009412</a>). The catalytic p300/CBP tool compound is A-485
+(<a class="mono" href="https://pubmed.ncbi.nlm.nih.gov/28953875/">PMID 28953875</a>).</p>
+
+<h3>✕ Do-not-use list</h3>
+<p><span class="tag warn">excluded</span> MPS1 / PLK1 / Aurora B inhibitors, taxanes,
+PP2A activators, CC-90009 — these would further impair the checkpoint or chromosome
+segregation, the wrong direction for this biology.</p>
+
+<h2>The headline and the decisive experiment</h2>
+<p>The structural work shows N1002K is <em>destabilising but not directly druggable</em>;
+the PTC analysis shows the missense allele is the <em>only</em> source of protein.
+Together they point to <strong>raising BUBR1 output, with readthrough first</strong>,
+rather than binding the mutant protein. The decisive experiment: measure BUBR1
+abundance in patient cells and test readthrough with a PTC reporter — the measured
+residual BUBR1 sets the required readthrough (50% minus that value).</p>
+
+<h2 class="refs">References</h2>
+<div class="refs">
+<ol>
+<li>fpocket druggability scoring: Le Guilloux V, Schmidtke P, Tuffery P. <em>fpocket: an open source platform for ligand pocket detection.</em> BMC Bioinformatics. 2009;10:168. <a href="https://pubmed.ncbi.nlm.nih.gov/19484095/">PMID 19484095</a>.</li>
+<li>Eastman P, et al. <em>OpenMM 7: rapid development of high performance algorithms for molecular dynamics.</em> PLoS Comput Biol. 2017;13(7):e1005659. <a href="https://pubmed.ncbi.nlm.nih.gov/28700807/">PMID 28700807</a>.</li>
+<li>Amlexanox readthrough + NMD/UPF1: <a href="https://pubmed.ncbi.nlm.nih.gov/28941771/">PMID 28941771</a>.</li>
+<li>2,6-Diaminopurine / FTSJ1 / UGA readthrough: <a href="https://pubmed.ncbi.nlm.nih.gov/32198346/">PMID 32198346</a>.</li>
+<li>Ataluren (ataluren UGA failure in vivo): <a href="https://pubmed.ncbi.nlm.nih.gov/32343037/">PMID 32343037</a>.</li>
+<li>NAD⁺/SIRT2 and BUBR1: <a href="https://pubmed.ncbi.nlm.nih.gov/24825348/">PMID 24825348</a> (mouse hypomorphic support), <a href="https://pubmed.ncbi.nlm.nih.gov/38009412/">PMID 38009412</a> (mixed SIRT2 result).</li>
+<li>A-485 (p300/CBP catalytic inhibitor): <a href="https://pubmed.ncbi.nlm.nih.gov/28953875/">PMID 28953875</a>.</li>
+<li>Baker DJ, et al. <em>Clearance of p16Ink4a-positive senescent cells delays ageing-associated disorders.</em> Nature. 2011;479:232–6. <a href="https://pubmed.ncbi.nlm.nih.gov/21927102/">PMID 21927102</a> (BUBR1 progeroid mice, genetic senescence clearance).</li>
+<li>Project sources: <code>~/data/SherlockMVA_track2/TRACK2_WRITEUP.md</code>; <code>analysis/2026-10-24_bub1b-pipeline-nextflow</code>; <code>2026-10-24_bub1b-animations</code>; <code>2026-10-20_bub1b-missense-functional-prediction</code>.</li>
+</ol>
+</div>
+
+<footer>
+Analysis archive: <code>~/data/analysis/2026-11-29_topic-explainer-pages/</code> · Generated 2026-11-29.
+</footer>
+</body>
+</html>

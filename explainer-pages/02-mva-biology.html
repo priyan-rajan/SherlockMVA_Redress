@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Biology of MVA — MVA project explainers</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="crumb"><a href="index.html">Topic explainers</a> / 2</div>
+  <h1>SherlockMVA — How the analysis works</h1>
+</header>
+
+<h1 class="topic">Biology of MVA (mosaic variegated aneuploidy)</h1>
+
+<div class="plain">
+Every time a cell divides, it must copy its chromosomes and hand one full set to each
+daughter cell. A molecular "quality-control team" watches this process and halts
+division if something is wrong. In <strong>mosaic variegated aneuploidy (MVA)</strong>,
+that quality-control team is faulty: different cells end up with different, wrong
+numbers of chromosomes ("mosaic" = the errors differ from cell to cell; "variegated
+aneuploidy" = a patchwork of abnormal chromosome counts). Children with MVA have
+developmental delay, growth problems, an increased risk of childhood cancer, and
+characteristic mosaic aneuploidy visible down the microscope. The most common cause is
+damage to the gene <strong>BUB1B</strong>, which makes a protein called BUBR1 — a core
+part of the quality-control team.
+</div>
+
+<h2>The spindle assembly checkpoint</h2>
+<p>Before a cell divides, chromosomes must be attached to the mitotic spindle so they can
+be pulled evenly into the two daughter cells. The <strong>spindle assembly checkpoint
+(SAC)</strong> delays division until every chromosome is properly attached. Its core
+components include MAD1, MAD2, BUB1, <strong>BUBR1 (BUB1B)</strong>, and the
+PP2A-B56 phosphatase that BUBR1 recruits.</p>
+<ul>
+<li><strong>Checkpoint signalling.</strong> Unattached kinetochores assemble a mitotic
+checkpoint complex (MCC: BUBR1–BUB3–MAD2–CDC20) that inhibits the APC/C, preventing
+premature entry into anaphase.</li>
+<li><strong>Error correction.</strong> BUBR1 recruits PP2A-B56 to kinetochores (via the
+KARD domain), which reverses phosphorylation by PLK1 and Aurora B so that erroneous
+attachments are destabilized and corrected. BUBR1 also relays phosphorylation through
+the KARD/pseudokinase region.</li>
+<li><strong>Consequences of loss.</strong> Reduced BUBR1 causes premature chromatid
+separation, lagging chromosomes, micronuclei, and chromosomal instability — the cellular
+hallmark of MVA.</li>
+</ul>
+
+<h2>MVA genes</h2>
+<p>MVA is genetically heterogeneous. Known causes include <em>BUB1B</em> (MVA1, the
+commonest), <em>CEP57</em> (MVA2), <em>TRIP13</em> (MVA3), <em>MAD1L1</em> (MVA4), and
+<em>SMC5</em> — all genes whose products safeguard chromosome segregation. This set
+anchored our ~120-gene panel (see <a href="03-gene-panel.html">page 3</a>).</p>
+
+<h2>The patient's candidate diagnosis: compound-heterozygous BUB1B</h2>
+<table>
+<tr><th></th><th>Allele 1</th><th>Allele 2</th></tr>
+<tr><td>Variant</td><td><code>c.2210T&gt;G</code></td><td><code>c.3006T&gt;G</code></td></tr>
+<tr><td>Protein change</td><td><code>p.Leu737Ter</code> — premature stop</td><td><code>p.Asn1002Lys</code> — missense</td></tr>
+<tr><td>Effect</td><td>Truncates the protein; PTC lies 747 nt upstream of the last exon–exon junction → predicted <strong>NMD substrate</strong> (50–55 nt rule) → essentially no protein from this allele</td>
+<td>Substitutes Asn→Lys 6 residues from the PLK1 site T1008, inside the pseudokinase domain (766–1050)</td></tr>
+<tr><td>Classification</td><td>Likely pathogenic (PVS1)</td><td>VUS (PM2_supporting)</td></tr>
+</table>
+<p><strong>The reframe:</strong> because the nonsense allele produces (predicted) no
+protein at all, the child's only source of BUBR1 is the missense allele — N1002K.
+This is a <em>single-hypomorphic-allele problem</em>, not a classic two-hit loss of
+function. Known MVA1 missense variants (residues 814, 844, 909, 921, 1012) cluster in
+the same domain and are likewise reported as compound heterozygotes with a nonsense
+allele, matching this architecture.</p>
+
+<p><strong>Quantitative anchor:</strong> graded BUBR1 knockdown in human cells
+(residual 77 / 58 / 14 / 10 / 8.5%) causes premature chromatid separation at every
+level, but aneuploidy only below ≈50% residual BUBR1. This turns therapy into
+arithmetic: the readthrough needed is <em>50% minus the patient's actual residual
+BUBR1</em> — which must be measured in patient cells.</p>
+
+<h2>Why this biology drives the whole project</h2>
+<p>If the problem is <em>too little functional BUBR1</em> (rather than a poisonous
+gain-of-function), the therapeutic goal is to <strong>raise BUBR1 output</strong> —
+which points to readthrough of the premature stop (page 6) rather than trying to fix
+or bind the mutant protein.</p>
+
+<h2 class="refs">References</h2>
+<div class="refs">
+<ol>
+<li>Suijkerbuijk JE, et al. <em>De novo and inherited variants in BUB1B cause mosaic variegated aneuploidy.</em> (BUB1B–MVA1 identification) Am J Hum Genet. 2010;87(4):531–9. <a href="https://pubmed.ncbi.nlm.nih.gov/20850489/">PMID 20850489</a>.</li>
+<li>Hanks S, et al. <em>Germline BUB1B mutations cause mosaic variegated aneuploidy type 1.</em> Nat Genet. 2004;36(11):1159–61. <a href="https://pubmed.ncbi.nlm.nih.gov/15489822/">PMID 15489822</a>.</li>
+<li>Baker DJ, et al. <em>BubR1 insufficiency causes early onset of aging-associated phenotypes.</em> Nat Genet. 2004;36(11):1154–8 — graded BUBR1 reduction phenotypes. <a href="https://pubmed.ncbi.nlm.nih.gov/15489821/">PMID 15489821</a>; quantitative knockdown series <a href="https://pubmed.ncbi.nlm.nih.gov/18932004/">PMID 18932004</a>.</li>
+<li>Krenn V, Musacchio A. <em>The Aurora B kinase in chromosome bi-orientation and spindle checkpoint signalling.</em> Front Oncol. 2015 — checkpoint architecture. <a href="https://pubmed.ncbi.nlm.nih.gov/25954794/">PMID 25954794</a>.</li>
+<li>KARD phosphorylation &amp; PP2A-B56 recruitment: <a href="https://pubmed.ncbi.nlm.nih.gov/33207204/">PMID 33207204</a> (cited in the case writeup).</li>
+<li>Case-specific detail: <code>~/data/SherlockMVA_track2/TRACK2_WRITEUP.md</code>, Step 1.</li>
+</ol>
+</div>
+
+<footer>
+Analysis archive: <code>~/data/analysis/2026-11-29_topic-explainer-pages/</code> · Generated 2026-11-29.
+</footer>
+</body>
+</html>

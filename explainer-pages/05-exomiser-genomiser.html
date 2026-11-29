@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exomiser &amp; Genomiser — MVA project explainers</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="crumb"><a href="index.html">Topic explainers</a> / 5</div>
+  <h1>SherlockMVA — How the analysis works</h1>
+</header>
+
+<h1 class="topic">Exomiser and Genomiser — phenotype-driven prioritization</h1>
+
+<div class="plain">
+Thousands of rare variants live in any genome; most are harmless. The trick is to ask
+not only <em>"which variants are rare and damaging?"</em> but <em>"which rare, damaging
+variants match THIS patient's symptoms?"</em> <strong>Exomiser</strong> does that for
+protein-changing variants: it compares the patient's clinical features (coded as HPO
+terms) against knowledge of what symptoms each gene's disorders cause, and ranks genes
+accordingly. <strong>Genomiser</strong> is its sibling that extends the same logic to
+the 98% of the genome <em>outside</em> genes — regulatory and non-coding regions. In our
+case both were run, and Exomiser put <strong>BUB1B at rank 1</strong> — independently
+confirming what the panel approach suggested.
+</div>
+
+<h2>Exomiser</h2>
+<p>Exomiser (Smedley et al.) prioritizes candidate genes/variants by combining variant
+frequency, predicted impact, and inheritance-model consistency with <strong>phenotypic
+similarity</strong> between the patient and known diseases, computed against the
+Human Phenotype Ontology (HPO) and cross-species model-organism data (the "Exomiser
+random-walk" over phenotype/gene networks).</p>
+<h3>How we ran it</h3>
+<ul>
+<li>Exomiser CLI <strong>15.1.0</strong>, data release <strong>2512</strong>, on the
+whole-genome VCF, with the proband's <strong>8 HPO terms</strong> — a fresh run, not
+reusing archived tables (<code>2026-10-16_phenotype-prioritization-exomiser-only</code>).</li>
+<li>Result: <strong>BUB1B = rank 1</strong> under an autosomal-dominant model (combined
+score 0.586) and <strong>rank 2</strong> under autosomal-recessive (0.557).</li>
+<li>The top hit's variant (<code>15:40209701 T&gt;G</code>, stop_gained,
+<code>p.Leu737Ter</code>, gnomAD popmax AF ≈ 1×10⁻⁴, DP 46, GQ 99) was verified back in
+the raw VCF.</li>
+</ul>
+
+<h2>Genomiser</h2>
+<p>Genomiser (Smedley/Yüksel et al.) applies Exomiser's phenotype-similarity scoring to
+<strong>non-coding</strong> regulatory variants: candidate regulatory elements are scored
+(e.g. with REMM — a regulatory-effect pathogenicity model) and mapped to nearby genes,
+then ranked by the same phenotype matching. In this project it covered the non-coding
+space the Exomiser exome model can't see (REMM v0.4 hg38 outputs were integrated in the
+combined pipeline, <code>2026-10-23_genomiser-noncoding</code>).</p>
+
+<h2>What the combined pipeline did with them</h2>
+<table>
+<tr><th>Stage</th><th>What happens</th></tr>
+<tr><td>Exomiser (live)</td><td>Full exome-model run on the sample VCF + per-run HPO terms — no archived tables; outputs gene and variant rankings with provenance.</td></tr>
+<tr><td>Genomiser</td><td>Non-coding candidate genes/variants (REMM-scored) merged into the ranking view.</td></tr>
+<tr><td>Panel + SV/CNV screens</td><td>Panel QC screen and the (negative) SV/CNV screen run alongside.</td></tr>
+<tr><td>Primary selection</td><td>Evidence-based: rare HIGH-impact panel variants ranked by Exomiser score → <em>BUB1B</em> emerges as primary finding without hardcoding.</td></tr>
+<tr><td>Actionability</td><td>ACMG SF v3.2 screen over the remaining ranked genes → <strong>0 qualifying P/LP secondary findings</strong> (the earlier LZTR1 "secondary" row was a hardcoded locus, retired by design).</td></tr>
+</table>
+
+<h2>Why the "independent confirmation" matters</h2>
+<p>The panel (page 3) encodes prior knowledge; Exomiser works from the patient's
+phenotype without knowing our hypothesis. Both converged on <em>BUB1B</em> — that
+agreement between a hypothesis-driven and a phenotype-driven route is much stronger
+evidence than either alone.</p>
+
+<h2 class="refs">References</h2>
+<div class="refs">
+<ol>
+<li>Smedley D, et al. <em>Next-generation diagnostics and disease-gene discovery with the Exomiser.</em> Nat Protoc. 2015;10(12):2004–15. <a href="https://pubmed.ncbi.nlm.nih.gov/26554804/">PMID 26554804</a>.</li>
+<li>Robinson PN, et al. <em>The Human Phenotype Ontology: a tool for annotating and analyzing human phenotypes.</em> Genetics. 2008 <a href="https://pubmed.ncbi.nlm.nih.gov/18950739/">PMID 18950739</a>.</li>
+<li>Yüksel Z, et al. <em>Genomiser: whole-genome regulatory variant analysis for rare genetic diseases.</em> Genome Med. 2019;11:74. <a href="https://pubmed.ncbi.nlm.nih.gov/31619254/">PMID 31619254</a>; REMM: Zhang S, et al. <a href="https://pubmed.ncbi.nlm.nih.gov/32209709/">PMID 32209709</a>.</li>
+<li>ACMG SF v3.2: Miller DT, et al. <em>ACMG SF v3.2: the update of the American College of Medical Genetics and Genomics secondary findings list.</em> Genet Med. 2023. <a href="https://pubmed.ncbi.nlm.nih.gov/37340690/">PMID 37340690</a>.</li>
+<li>Runs: <code>analysis/2026-10-16_phenotype-prioritization-exomiser-only</code>, <code>2026-10-23_genomiser-noncoding</code>, <code>2026-10-24_mva-exomiser-genomiser-panel-svcnv-nextflow</code>.</li>
+</ol>
+</div>
+
+<footer>
+Analysis archive: <code>~/data/analysis/2026-11-29_topic-explainer-pages/</code> · Generated 2026-11-29.
+</footer>
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SV/CNV pipeline — why it showed no results — MVA project explainers</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="crumb"><a href="index.html">Topic explainers</a> / 4</div>
+  <h1>SherlockMVA — How the analysis works</h1>
+</header>
+
+<h1 class="topic">The SV/CNV pipeline — and why it showed no results</h1>
+
+<div class="plain">
+Besides tiny "spelling" changes in DNA, diseases can be caused by <strong>large
+structural changes</strong>: chunks of chromosomes deleted, duplicated, flipped, or
+moved. Two tools look for these — <strong>Manta</strong> (structural variants, SV) and
+<strong>CNVkit</strong> (copy-number variants, CNV). We ran both on the patient's
+genome and looked everywhere, not just at the MVA genes. The honest outcome:
+<strong>no structural change met the bar for being part of the diagnosis</strong> — in
+particular, <em>BUB1B</em> was intact at the large-scale level, its only problem being
+the two small sequence variants. That negative result mattered: it let the team commit
+fully to the small-variant story instead of hedging.
+</div>
+
+<h2>What was run</h2>
+<table>
+<tr><th>Stage</th><th>Detail</th></tr>
+<tr><td>Alignment + calling</td><td><code>nf-core/sarek</code> 3.5.1 (Nextflow 26.04.4, ccloud executor, S3 output bucket) on 4 lanes of germline WGS (sample <code>WGS_EX2312012</code>), producing Manta SV calls and CNVkit CNV calls (<code>2026-10-13_mva-wgs-sv-cnv-nextflow</code>).</td></tr>
+<tr><td>Genome-wide scan</td><td>Manta diploid SV VCF (12,172 records after correct parsing) + CNVkit segments, intersected with genes via GENCODE GRCh38 v115 — deliberately genome-wide, not restricted to MVA genes (<code>2026-10-15_mva-sv-cnv-genomewide</code>).</td></tr>
+<tr><td>Screening</td><td>tier-1, protein_coding, non-BND, HIGH impact, non-giant (&gt;20 protein-coding genes), large-call flag &gt;500 kb — via <code>svcnv_screen.py</code> in the integrated pipeline.</td></tr>
+<tr><td>Feasibility &amp; review</td><td>SV annotation through FastVEP (<code>2026-10-16_sv-fastvep-feasibility</code>), IGV review of candidates (<code>2026-10-20_sv-igv-review</code>), circos/scatter QC figures (<code>2026-10-18_sv-type-circos-cnv-scatter</code>).</td></tr>
+</table>
+
+<h2>Why "no results" — the specific reasons</h2>
+<ol>
+<li><strong>No <em>BUB1B</em> SV/CNV.</strong> The decisive point: no deletion,
+duplication, inversion or breakage touches the candidate gene. The SNV interpretation
+(Leu737Ter + Asn1002Lys) stands untouched (<code>2026-10-24</code> pipeline README:
+"SV/CNV: no BUB1B SV/CNV — the SNV interpretation is untouched").</li>
+<li><strong>Filtering is by design strict.</strong> SV callers emit thousands of calls,
+mostly benign. The screen kept only large, protein-coding, high-impact, non-BND events;
+nothing clinically meaningful survived those evidence-based filters.</li>
+<li><strong>A technical trap (caught and documented):</strong> the Manta VCF lacked
+<code>##contig</code> header lines, so <code>bcftools view -H</code> <em>silently dropped
+~84% of records</em> (2,003 instead of 12,172). Parsing the VCF text directly recovered
+the full call set — a cautionary result in itself.</li>
+<li><strong>Sex-chromosome pattern explained:</strong> the genome-wide CNV scan showed X
+mostly at copy-number 1 with Y present → the sample is male; this was a normal finding,
+not pathology.</li>
+</ol>
+
+<h2>How to present the negative result</h2>
+<p>"No results" here means <em>no qualifying structural variant</em>, not "the pipeline
+failed". The pipeline ran end to end, produced genome-wide calls, and the screen —
+applied consistently — found nothing that changes the diagnosis. Reporting this
+explicitly is deliberate: negative findings rule out alternative explanations and
+strengthen the primary SNV-based conclusion.</p>
+
+<h2 class="refs">References</h2>
+<div class="refs">
+<ol>
+<li>Chen X, et al. <em>Manta: rapid detection of structural variants and indels for germline and cancer sequencing applications.</em> Bioinformatics. 2016;32(8):1220–2. <a href="https://pubmed.ncbi.nlm.nih.gov/26626638/">PMID 26626638</a>.</li>
+<li>Talevich E, et al. <em>CNVkit: genome-wide copy number detection and visualization from targeted DNA sequencing.</em> PLoS Comput Biol. 2016;12(4):e1004873. <a href="https://pubmed.ncbi.nlm.nih.gov/27028955/">PMID 27028955</a>.</li>
+<li>pipeline runs: <code>analysis/2026-10-13_mva-wgs-sv-cnv-nextflow</code>, <code>2026-10-15_mva-sv-cnv-genomewide</code>, <code>2026-10-16_sv-fastvep-feasibility</code>, <code>2026-10-20_sv-igv-review</code>.</li>
+<li>Integrated pipeline &amp; screen filters: <code>analysis/2026-10-24_mva-exomiser-genomiser-panel-svcnv-nextflow/README.md</code>.</li>
+</ol>
+</div>
+
+<footer>
+Analysis archive: <code>~/data/analysis/2026-11-29_topic-explainer-pages/</code> · Generated 2026-11-29.
+</footer>
+</body>
+</html>

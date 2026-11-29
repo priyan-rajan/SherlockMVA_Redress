@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gene panel (~120 genes) — MVA project explainers</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site">
+  <div class="crumb"><a href="index.html">Topic explainers</a> / 3</div>
+  <h1>SherlockMVA — How the analysis works</h1>
+</header>
+
+<h1 class="topic">The MVA gene panel (~120 genes)</h1>
+
+<div class="plain">
+Instead of judging all ~20,000 human genes at once, we built a curated shortlist — a
+<strong>gene panel</strong> — of roughly 120–123 genes connected to chromosome
+segregation, the spindle checkpoint, and related chromosome-instability conditions. The
+patient's variants are first filtered to this panel, which shrinks the search space to
+genes that actually plausibly explain the phenotype, and which doubles as a quality
+check ("does the sequencing cover these genes well?"). The panel is tiered: the strongest
+evidence genes come first.
+</div>
+
+<h2>What it contains</h2>
+<ul>
+<li><strong>Core MVA genes:</strong> <em>BUB1B</em> (MVA1), <em>CEP57</em> (MVA2),
+<em>TRIP13</em> (MVA3), <em>MAD1L1</em> (MVA4), <em>SMC5</em> — plus BUB1-related
+checkpoint machinery.</li>
+<li><strong>Broader machinery:</strong> spindle assembly checkpoint, kinetochore and
+cohesion genes, and related chromosome-instability / aneuploidy pathways.</li>
+<li><strong>GO-derived candidates</strong> are kept only as a reviewer appendix — never
+as panel membership (<code>go_candidate_appendix.tsv</code>).</li>
+</ul>
+
+<h2>How it was built (config-driven panel builder)</h2>
+<p>The panel is not a hand-made list. A generic <code>build_panel.py</code> reads one
+human-readable YAML file (gene terms instead of database IDs) and produces:</p>
+<table>
+<tr><th>Output</th><th>Content</th></tr>
+<tr><td><code>panel_by_gene.tsv</code></td><td>one row per gene, tiered and annotated (superset schema; <code>gene</code>+<code>tier</code> feed the Track-1 pipeline)</td></tr>
+<tr><td><code>panel.bed</code></td><td>GRCh38 intervals <code>#chrom start end gene tier strand</code> — used for region-restricted screening</td></tr>
+<tr><td><code>panel_evidence.tsv</code></td><td>long-format gene × source evidence with retrieval date (provenance)</td></tr>
+<tr><td><code>machinery_membership.tsv</code></td><td>complex/pathway membership per gene, including <code>in_panel=no</code></td></tr>
+</table>
+<p>Modes: <code>--refresh</code> re-downloads all sources; <code>--offline</code> runs
+cache-only (no network) — important for reproducibility on the cloud executor.</p>
+
+<h2>How the panel is used downstream</h2>
+<ul>
+<li><strong>Panel QC screen</strong> in the integrated Nextflow pipeline
+(<code>2026-10-24_mva-exomiser-genomiser-panel-svcnv-nextflow</code>): PASS variants
+within panel regions are recomputed live from the raw VCF.</li>
+<li><strong>Primary-finding selection</strong>: rare (gnomAD popmax AF &lt; 1%)
+HIGH-impact panel variants, weighted by LoF / ClinVar pathogenic status and ranked by
+Exomiser score. This evidence-based selection independently recovered
+<em>BUB1B</em> p.Leu737Ter as the primary finding — no gene was hardcoded.</li>
+<li><strong>Secondary findings</strong> use a different, larger set: the ACMG SF v3.2
+genes, not the MVA panel.</li>
+</ul>
+
+<div class="plain">
+Why ~120 vs "123"? The rebuilt panel reproduces the original 123-gene MVA panel; the
+count quoted varies slightly depending on whether appendix-only genes are included.
+The authoritative membership is <code>panel_by_gene.tsv</code>.
+</div>
+
+<h2 class="refs">References</h2>
+<div class="refs">
+<ol>
+<li>Panel builder: <code>analysis/2026-11-01_config-driven-panel-builder/README.md</code> (with <code>config/panel.mva.yaml</code> reproducing the 123-gene panel).</li>
+<li>Original panel sources: <code>analysis/2026-10-23_mva-gene-panel-sources/</code>; panel–Exomiser overlay: <code>2026-10-23_panel-vs-exomiser-overlay</code>.</li>
+<li>Gene sources include OMIM clinical synopses, ClinGen gene–disease validity, Gene Ontology, and literature-curated MVA/chromosome-instability gene sets (per <code>panel_evidence.tsv</code>).</li>
+<li>Related MVA gene papers: CEP57 (<a href="https://pubmed.ncbi.nlm.nih.gov/23290085/">PMID 23290085</a>), TRIP13 (<a href="https://pubmed.ncbi.nlm.nih.gov/25894506/">PMID 25894506</a>), MAD1L1 (<a href="https://pubmed.ncbi.nlm.nih.gov/29322437/">PMID 29322437</a>), SMC5 (<a href="https://pubmed.ncbi.nlm.nih.gov/28591169/">PMID 28591169</a>).</li>
+</ol>
+</div>
+
+<footer>
+Analysis archive: <code>~/data/analysis/2026-11-29_topic-explainer-pages/</code> · Generated 2026-11-29.
+</footer>
+</body>
+</html>
