@@ -10,6 +10,19 @@ See `PACKAGING_AND_FLOW.md` for the full data flow and process DAG,
 `DATABASES.md` for database provenance/versions, and `TRACEABILITY.md` for
 input→result traceability.
 
+## Topic explainer pages
+
+Standalone HTML explainers for the project (no external dependencies) live in
+[`explainer-pages/`](explainer-pages/) — start with the
+[index](explainer-pages/index.html):
+
+1. [FastVEP](explainer-pages/01-fastvep.html)
+2. [Biology of MVA](explainer-pages/02-mva-biology.html)
+3. [Gene panel (~120 genes)](explainer-pages/03-gene-panel.html)
+4. [SV/CNV pipeline — why no results](explainer-pages/04-svcnv-pipeline.html)
+5. [Exomiser & Genomiser](explainer-pages/05-exomiser-genomiser.html)
+6. [Docking, simulation & repurposed drugs](explainer-pages/06-docking-drugs.html)
+
 ## Contents
 
 - `bin/` — pipeline scripts (input check, Exomiser/Genomiser parsing, panel
